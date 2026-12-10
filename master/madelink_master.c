@@ -13,13 +13,7 @@
 #define TAG "madelink_master"
 #endif
 
-#if !defined(MDL_LOGE) || !defined(MDL_LOGW) || !defined(MDL_LOGI) || !defined(MDL_LOGD)
-#include <stdio.h>
-#define MDL_LOGE(tag, format, ...) printf("E: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#define MDL_LOGW(tag, format, ...) printf("W: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#define MDL_LOGI(tag, format, ...) printf("I: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#define MDL_LOGD(tag, format, ...) printf("D: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#endif
+#include "madelink_log.h"
 
 /**
  * Macro which can be used to check the condition. If the condition is not 'true', it prints the message

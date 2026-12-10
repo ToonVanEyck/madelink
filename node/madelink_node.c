@@ -7,13 +7,7 @@
 #define TAG "madelink_node"
 #endif
 
-#if !defined(MDL_LOGE) || !defined(MDL_LOGW) || !defined(MDL_LOGI) || !defined(MDL_LOGD)
-#include <stdio.h>
-#define MDL_LOGE(tag, format, ...) printf("E: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#define MDL_LOGW(tag, format, ...) printf("W: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#define MDL_LOGI(tag, format, ...) printf("I: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#define MDL_LOGD(tag, format, ...) printf("D: [%s]: " format "\n", tag, ##__VA_ARGS__)
-#endif
+#include "madelink_log.h"
 
 //======================================================================================================================
 //                                                   GLOBAL VARIABLES
@@ -344,6 +338,7 @@ void mdl_node_state_tx_prop(mdl_node_ctx_t *ctx)
 
 //----------------------------------------------------------------------------------------------------------------------
 
+
 void mdl_node_state_rx_prop(mdl_node_ctx_t *ctx)
 {
     /* Check for timeout. */
@@ -361,9 +356,9 @@ void mdl_node_state_rx_prop(mdl_node_ctx_t *ctx)
         {
             ctx->property_size = sizeof(ctx->property_data);
 
-            /* Decode the payload. */
+            /* Decode the payload. Reject empty or invalid payloads. */
             if (!mdl_payload_cobs_decode(ctx->property_data, &ctx->property_size, ctx->property_data,
-                                         ctx->data_cnt + 1))
+                                         ctx->data_cnt + 1) || !ctx->property_size)
             {
                 mdl_node_error_and_terminate(ctx, MDL_NODE_ERR_COBS_DEC); /* COBS decoding failed. */
                 return;

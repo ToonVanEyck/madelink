@@ -1293,6 +1293,27 @@ void test_node_rx_prop_state_no_forwarding_ok(void)
 
 //------------------------------------------------------------------------------------------------------------------------------------------------------
 
+void test_node_rx_prop_state_empty_payload(void)
+{
+    mdl_node_ctx_t node_ctx = {0};
+    node_dummy_config(&node_ctx);
+    node_ctx.state = MDL_NODE_STATE_RX_PROP;
+    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.action = MDL_ACTION_WRITE;
+    node_ctx.node_cnt = 0;
+    node_ctx.property_id = 0;
+
+    uart_ctx.rx_buf[0] = 0x00;
+    uart_ctx.cnt_readable = 1;
+
+    mdl_node_tick(&node_ctx, 0);
+
+    TEST_ASSERT_EQUAL(MDL_NODE_ERR_COBS_DEC, node_ctx.last_error);
+    TEST_ASSERT_EQUAL(MDL_NODE_STATE_ERROR, node_ctx.next_state);
+}
+
+//------------------------------------------------------------------------------------------------------------------------------------------------------
+
 void test_node_rx_prop_state_forwarding_ok(void)
 {
     /* Setup a node. */
@@ -1608,6 +1629,7 @@ int main(void)
     RUN_TEST(test_node_tx_prop_state_timeout_error);
     RUN_TEST(test_node_tx_prop_state_error);
     RUN_TEST(test_node_rx_prop_state_no_forwarding_ok);
+    RUN_TEST(test_node_rx_prop_state_empty_payload);
     RUN_TEST(test_node_rx_prop_state_forwarding_ok);
     RUN_TEST(test_node_rx_prop_state_timeout_error);
     RUN_TEST(test_node_rx_prop_state_error);

@@ -1,23 +1,11 @@
 {
-    "actionButtons": {
-        "commands": [
-            {
-                "name": "🔨 Build",
-                "command": "cmake -S ${workspaceFolder} -B ${workspaceFolder}/build/lib -DCMAKE_BUILD_TYPE=Release -Wno-dev && cmake --build ${workspaceFolder}/build/lib",
-                "terminalName": "bash"
-            },
-            {
-                "name": "🧪 Test",
-                "command": "cmake -S ${workspaceFolder} -B ${workspaceFolder}/build/tests -DCMAKE_BUILD_TYPE=Debug -Wno-dev && cmake --build ${workspaceFolder}/build/tests && ctest --test-dir ${workspaceFolder}/build/tests -VV",
-                "terminalName": "bash",
-            },
-            {
-                "name": "📊 Coverage",
-                "command": "cmake -S ${workspaceFolder} -B ${workspaceFolder}/build/tests -DCMAKE_BUILD_TYPE=Debug -Wno-dev && cmake --build ${workspaceFolder}/build/tests --target coverage && ls ${workspaceFolder}/build/tests/coverage/index.html",
-                "terminalName": "bash",
-            },
-        ]
-    },
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "cmake.ctest.testExplorerIntegrationEnabled": true,
+    "cmake.postRunCoverageTarget": "coverage",
+    "cmake.coverageInfoFiles": [
+        "${workspaceFolder}/build/tests/coverage.info"
+    ],
     "cSpell.words": [
         "madelink"
     ],
