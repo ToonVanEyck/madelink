@@ -36,17 +36,20 @@ if(MDL_HANDLER_ALTERNATE_ENABLE)
     target_compile_definitions(${PROJECT_NAME}_shared PUBLIC MDL_HANDLER_ALTERNATE_ENABLE)
 endif()
 
-# Add the test executable
+# Add host test executables.
 message(STATUS "System processor: ${CMAKE_SYSTEM_PROCESSOR}")
-if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug" AND "${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "x86_64")
-    set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS_DEBUG}")
-    add_library(unity STATIC /opt/unity/src/unity.c)
-    target_include_directories(unity PUBLIC /opt/unity/src)
+if("${CMAKE_SYSTEM_PROCESSOR}" STREQUAL "x86_64")
     include(CTest)
-    include(CodeCoverage)
-    SETUP_TARGET_FOR_COVERAGE_LCOV(
-        NAME coverage
-        EXECUTABLE ctest -C ${CMAKE_CURRENT_SOURCE_DIR}/CTestTestfile.cmake 
-    )
-    add_subdirectory(test)
+    if(BUILD_TESTING)
+        add_library(unity STATIC /opt/unity/src/unity.c)
+        target_include_directories(unity PUBLIC /opt/unity/src)
+        if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
+            include(CodeCoverage)
+            SETUP_TARGET_FOR_COVERAGE_LCOV(
+                NAME coverage
+                EXECUTABLE ctest -C ${CMAKE_CURRENT_SOURCE_DIR}/CTestTestfile.cmake
+            )
+        endif()
+        add_subdirectory(test)
+    endif()
 endif()
