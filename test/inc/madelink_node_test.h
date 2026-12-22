@@ -8,8 +8,7 @@
 #include <pthread.h>
 #include <stdbool.h>
 
-typedef struct
-{
+typedef struct {
     size_t id;
     mdl_node_ctx_t node_ctx;
     uart_driver_t uart;
@@ -17,8 +16,7 @@ typedef struct
     uint8_t node_data[TEST_PROP_SIZE];
 } mdl_test_node_ctx_t;
 
-typedef struct
-{
+typedef struct {
     size_t node_cnt;
     mdl_test_node_ctx_t *node_list;
     pthread_t thread;

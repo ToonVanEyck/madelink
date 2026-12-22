@@ -12,24 +12,21 @@
 //                                                   MACROS a DEFINES
 //======================================================================================================================
 
-#define TEST_ASSERT_COBS_ENCODED(_encoded_data, _encoded_data_len)                                  \
-    do                                                                                              \
-    {                                                                                               \
-        for (size_t i = 0; i < _encoded_data_len - 1; i++)                                          \
-        {                                                                                           \
-            TEST_ASSERT_NOT_EQUAL_MESSAGE(0, _encoded_data[i],                                      \
-                                          "COBS encoding failed, zero byte found in encoded data"); \
-        }                                                                                           \
-        TEST_ASSERT_EQUAL_MESSAGE(0, _encoded_data[_encoded_data_len - 1],                          \
-                                  "COBS encoding failed, last byte is not zero");                   \
+#define TEST_ASSERT_COBS_ENCODED(_encoded_data, _encoded_data_len)                                                     \
+    do {                                                                                                               \
+        for (size_t i = 0; i < _encoded_data_len - 1; i++) {                                                           \
+            TEST_ASSERT_NOT_EQUAL_MESSAGE(0, _encoded_data[i],                                                         \
+                                          "COBS encoding failed, zero byte found in encoded data");                    \
+        }                                                                                                              \
+        TEST_ASSERT_EQUAL_MESSAGE(0, _encoded_data[_encoded_data_len - 1],                                             \
+                                  "COBS encoding failed, last byte is not zero");                                      \
     } while (0);
 
 //======================================================================================================================
 //                                                   TYPE DEFINITIONS
 //======================================================================================================================
 
-typedef struct
-{
+typedef struct {
     uint8_t rx_buf[1000];
     uint8_t tx_buf[1000];
     size_t rx_cnt;
@@ -40,8 +37,7 @@ typedef struct
     size_t cnt_writable;
 } uart_dummy_ctx_t;
 
-typedef struct
-{
+typedef struct {
     uint8_t data[1000];
     bool success;
     size_t size;
@@ -69,10 +65,10 @@ void node_dummy_config(mdl_node_ctx_t *node_ctx);
 
 static uart_dummy_ctx_t uart_ctx = {0};
 static prop_dummy_ctx_t prop_ctx = {0};
-static mdl_prop_t prop_list[1] = {
+static mdl_prop_t prop_list[1]   = {
     {
-        .attribute = {.name = "Dummy Property"},
-        .handler = {.set = prop_dummy_set_handler, .get = prop_dummy_get_handler},
+          .attribute = {.name = "Dummy Property"},
+          .handler   = {.set = prop_dummy_set_handler, .get = prop_dummy_get_handler},
     },
 };
 
@@ -102,8 +98,8 @@ void test_mdl_cobs_encode_decode_ok(void)
     payload_in[50] = 0;
 
     /* Normal test case. */
-    payload_in_len = 100;
-    encoded_len = sizeof(encoded);         /* "unlimited" */
+    payload_in_len  = 100;
+    encoded_len     = sizeof(encoded);     /* "unlimited" */
     payload_out_len = sizeof(payload_out); /* "unlimited" */
     TEST_ASSERT_TRUE(mdl_payload_cobs_encode(encoded, &encoded_len, payload_in, payload_in_len));
     TEST_ASSERT_TRUE(mdl_payload_cobs_decode(payload_out, &payload_out_len, encoded, encoded_len));
@@ -114,7 +110,7 @@ void test_mdl_cobs_encode_decode_ok(void)
     payload_in_len = 500;
     memset(payload_in, 0xFF, 300); /* Ensure more than 254 non zero */
     payload_in[301] = 0;
-    encoded_len = sizeof(encoded);         /* "unlimited" */
+    encoded_len     = sizeof(encoded);     /* "unlimited" */
     payload_out_len = sizeof(payload_out); /* "unlimited" */
     TEST_ASSERT_TRUE(mdl_payload_cobs_encode(encoded, &encoded_len, payload_in, payload_in_len));
     TEST_ASSERT_TRUE(mdl_payload_cobs_decode(payload_out, &payload_out_len, encoded, encoded_len));
@@ -122,8 +118,8 @@ void test_mdl_cobs_encode_decode_ok(void)
     TEST_ASSERT_COBS_ENCODED(encoded, encoded_len);
 
     /* Decode empty payload. */
-    encoded[0] = 0;
-    encoded_len = 1;
+    encoded[0]      = 0;
+    encoded_len     = 1;
     payload_out_len = sizeof(payload_out); /* "unlimited" */
     TEST_ASSERT_TRUE(mdl_payload_cobs_decode(payload_out, &payload_out_len, encoded, encoded_len));
     TEST_ASSERT_EQUAL(payload_out_len, 0);
@@ -147,29 +143,29 @@ void test_mdl_cobs_encode_nok(void)
 
     /* Not enough space to encode message. */
     payload_in_len = 100;
-    encoded_len = 10; /* Not enough space. */
+    encoded_len    = 10; /* Not enough space. */
     TEST_ASSERT_FALSE(mdl_payload_cobs_encode(encoded, &encoded_len, payload_in, payload_in_len));
     TEST_ASSERT_EQUAL(10, encoded_len); /* Length should not have changed. */
 
     /* Not enough space to append final 0. */
     memset(payload_in, 0xAA, 10); /* 10 non-zero bytes */
-    payload_in[0] = 0;
+    payload_in[0]  = 0;
     payload_in_len = 10;
-    encoded_len = 11; /* Not enough space. */
+    encoded_len    = 11; /* Not enough space. */
     TEST_ASSERT_FALSE(mdl_payload_cobs_encode(encoded, &encoded_len, payload_in, payload_in_len));
 
     /* Not enough space to append RLE byte. */
     memset(payload_in, 0, 10); /* 10 non-zero bytes */
-    payload_in[0] = 0;
+    payload_in[0]  = 0;
     payload_in_len = 10;
-    encoded_len = 10; /* Not enough space. */
+    encoded_len    = 10; /* Not enough space. */
     TEST_ASSERT_FALSE(mdl_payload_cobs_encode(encoded, &encoded_len, payload_in, payload_in_len));
 
     /* Not enough space to append second RLE byte. */
     memset(payload_in, 0xAA, 255); /* 255 non-zero bytes */
-    payload_in[0] = 0;
+    payload_in[0]  = 0;
     payload_in_len = 255;
-    encoded_len = 256; /* Not enough space. */
+    encoded_len    = 256; /* Not enough space. */
     TEST_ASSERT_FALSE(mdl_payload_cobs_encode(encoded, &encoded_len, payload_in, payload_in_len));
 }
 
@@ -189,30 +185,30 @@ void test_mdl_cobs_decode_nok(void)
 
     /* Encoding not 0 terminated. */
     payload_out_len = sizeof(payload_out); /* "unlimited" */
-    encoded_len = 4;
-    memcpy(encoded, (uint8_t[]){3, 1, 2, 3}, encoded_len); /* Encoded version of {1,2,3} without trailing 0 */
+    encoded_len     = 4;
+    memcpy(encoded, (uint8_t[]) {3, 1, 2, 3}, encoded_len); /* Encoded version of {1,2,3} without trailing 0 */
     TEST_ASSERT_FALSE(mdl_payload_cobs_decode(payload_out, &payload_out_len, encoded, encoded_len));
     TEST_ASSERT_EQUAL(sizeof(payload_out), payload_out_len); /* Length should not have changed. */
 
     /* Unexpected 0 in encoding. */
     payload_out_len = sizeof(payload_out); /* "unlimited" */
-    encoded_len = 12;
-    memcpy(encoded, (uint8_t[]){21, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0},
+    encoded_len     = 12;
+    memcpy(encoded, (uint8_t[]) {21, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 0},
            encoded_len); /* Encoded version of {1..10}, but initial byte says 0 is expected after 21 bytes not 11. */
     TEST_ASSERT_FALSE(mdl_payload_cobs_decode(payload_out, &payload_out_len, encoded, encoded_len));
 
     /* Not enough space to decode message. */
     payload_out_len = 10; /* Not enough space. */
-    encoded_len = 22;
-    memcpy(encoded, (uint8_t[]){21, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0},
+    encoded_len     = 22;
+    memcpy(encoded, (uint8_t[]) {21, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 0},
            encoded_len); /* Encoded version of {1..20} */
     TEST_ASSERT_FALSE(mdl_payload_cobs_decode(payload_out, &payload_out_len, encoded, encoded_len));
     TEST_ASSERT_EQUAL(10, payload_out_len);
 
     /* Not enough space to decode message with zero's. */
     payload_out_len = 5; /* Not enough space. */
-    encoded_len = 8;
-    memcpy(encoded, (uint8_t[]){1, 1, 1, 1, 1, 1, 1, 0}, encoded_len); /* Encoded version of {0,0,0,0,0,0} */
+    encoded_len     = 8;
+    memcpy(encoded, (uint8_t[]) {1, 1, 1, 1, 1, 1, 1, 0}, encoded_len); /* Encoded version of {0,0,0,0,0,0} */
     TEST_ASSERT_FALSE(mdl_payload_cobs_decode(payload_out, &payload_out_len, encoded, encoded_len));
     TEST_ASSERT_EQUAL(5, payload_out_len);
 }
@@ -222,17 +218,16 @@ void test_mdl_cobs_decode_nok(void)
 void test_mdl_checksum_calculate(void)
 {
     srand(0xdeadbeef); // Seed for reproducibility
-    uint8_t checksum = 0;
+    uint8_t checksum  = 0;
     uint8_t data[256] = {0};
-    uint8_t len = 0;
-    for (int i = 0; i < 25; i++)
-    {
+    uint8_t len       = 0;
+    for (int i = 0; i < 25; i++) {
         len = (uint8_t)(rand() % 0xFF);
         randomize_array(data, len);
         checksum = mdl_checksum_calculate(data, len);
         TEST_ASSERT_NOT_EQUAL(MDL_CHECKSUM_OK, checksum); /* Random data should not give valid checksum. */
         data[len] = (uint8_t)(checksum);                  /* Add checksum byte. */
-        checksum = mdl_checksum_calculate(data, len + 1);
+        checksum  = mdl_checksum_calculate(data, len + 1);
         TEST_ASSERT_EQUAL(MDL_CHECKSUM_OK, checksum); /* Data should be good now. */
     }
 
@@ -248,23 +243,23 @@ void test_mdl_parity_check(void)
     mdl_msg_header_t header = {0};
 
     /* Parity Ok */
-    memcpy(header.raw, (uint8_t[3]){0b00000000, 0b00000000, 0b00000000}, sizeof(header.raw));
+    memcpy(header.raw, (uint8_t[3]) {0b00000000, 0b00000000, 0b00000000}, sizeof(header.raw));
     TEST_ASSERT_TRUE(mdl_header_parity_check(header)); // All zeros -> even parity
 
-    memcpy(header.raw, (uint8_t[3]){0b11111111, 0b11111111, 0b11111111}, sizeof(header.raw));
+    memcpy(header.raw, (uint8_t[3]) {0b11111111, 0b11111111, 0b11111111}, sizeof(header.raw));
     TEST_ASSERT_TRUE(mdl_header_parity_check(header)); // All ones -> even parity
 
-    memcpy(header.raw, (uint8_t[3]){0b01010001, 0b00011000, 0b10000000}, sizeof(header.raw));
+    memcpy(header.raw, (uint8_t[3]) {0b01010001, 0b00011000, 0b10000000}, sizeof(header.raw));
     TEST_ASSERT_TRUE(mdl_header_parity_check(header)); // Mixed bits -> even parity
 
     /* Parity Error */
-    memcpy(header.raw, (uint8_t[3]){0b00000000, 0b00000000, 0b00000001}, sizeof(header.raw));
+    memcpy(header.raw, (uint8_t[3]) {0b00000000, 0b00000000, 0b00000001}, sizeof(header.raw));
     TEST_ASSERT_FALSE(mdl_header_parity_check(header)); // One bit set -> odd parity
 
-    memcpy(header.raw, (uint8_t[3]){0b11111111, 0b11111111, 0b11111110}, sizeof(header.raw));
+    memcpy(header.raw, (uint8_t[3]) {0b11111111, 0b11111111, 0b11111110}, sizeof(header.raw));
     TEST_ASSERT_FALSE(mdl_header_parity_check(header)); // One bit cleared -> odd parity
 
-    memcpy(header.raw, (uint8_t[3]){0b01100001, 0b00011000, 0b11000000}, sizeof(header.raw));
+    memcpy(header.raw, (uint8_t[3]) {0b01100001, 0b00011000, 0b11000000}, sizeof(header.raw));
     TEST_ASSERT_FALSE(mdl_header_parity_check(header)); // Mixed bits -> odd parity
 }
 
@@ -386,7 +381,7 @@ void test_mdl_header_parity_set_get(void)
 {
     /* Configure two identical headers. */
     mdl_msg_header_t header_original = {.raw = {0b01100001, 0b00011000, 0b11000000}};
-    mdl_msg_header_t header_fixed = {.raw = {0b01100001, 0b00011000, 0b11000000}};
+    mdl_msg_header_t header_fixed    = {.raw = {0b01100001, 0b00011000, 0b11000000}};
 
     /* Check that parity is initially wrong. */
     TEST_ASSERT_FALSE(mdl_header_parity_check(header_original));
@@ -411,7 +406,7 @@ void test_mdl_header_parity_set_get(void)
     TEST_ASSERT_FALSE(mdl_header_parity_check(header_fixed));
 
     /* Additional test case. */
-    header_original = (mdl_msg_header_t){.raw = {0x00, 0x03, 0x01}};
+    header_original = (mdl_msg_header_t) {.raw = {0x00, 0x03, 0x01}};
     mdl_header_parity_set(&header_original, true);
     TEST_ASSERT_TRUE(mdl_header_parity_check(header_original)); // Parity should be ok.
 }
@@ -485,7 +480,8 @@ void test_mdl_header_sync_error_set_get(void)
     TEST_ASSERT_EQUAL(0b11111111, header.raw[0]);
     TEST_ASSERT_EQUAL(0, header.raw[1]);
     TEST_ASSERT_EQUAL(0, header.raw[2]);
-    TEST_ASSERT_EQUAL(MDL_SYNC_ERR_OTHER | MDL_SYNC_ERR_TRANSMISSION | MDL_SYNC_ERR_HANDLER | MDL_SYNC_ERR_NOT_SUPPORTED,
+    TEST_ASSERT_EQUAL(MDL_SYNC_ERR_OTHER | MDL_SYNC_ERR_TRANSMISSION | MDL_SYNC_ERR_HANDLER |
+                          MDL_SYNC_ERR_NOT_SUPPORTED,
                       mdl_header_sync_error_get(header));
 }
 
@@ -498,21 +494,20 @@ void test_mdl_master_prop_read(void)
     mdl_test_master_init(&test_master_ctx);
 
     int pipefd[2];
-    if (pipe(pipefd) == -1)
-    {
+    if (pipe(pipefd) == -1) {
         perror("pipe");
         exit(EXIT_FAILURE);
     }
 
     test_master_ctx.uart.rx_fd = pipefd[0];
-    uart_driver_t test_node = {.rx_fd = test_master_ctx.original_rx_fd, .tx_fd = pipefd[1], .print_debug = "NODE"};
+    uart_driver_t test_node    = {.rx_fd = test_master_ctx.original_rx_fd, .tx_fd = pipefd[1], .print_debug = "NODE"};
 
     uint8_t expected_data[5] = {0};
     memset(expected_data, 0xAA, sizeof(expected_data) - 1);
     expected_data[sizeof(expected_data) - 1] = mdl_checksum_calculate(expected_data, sizeof(expected_data) - 1);
 
     uint8_t tx_payload[100] = {0};
-    size_t tx_payload_len = sizeof(tx_payload) - 3;
+    size_t tx_payload_len   = sizeof(tx_payload) - 3;
 
     mdl_msg_header_t header = {0};
     mdl_header_action_set(&header, MDL_ACTION_READ);
@@ -538,7 +533,7 @@ void test_mdl_master_prop_read(void)
 
 void test_master_read_nodes(void)
 {
-    size_t node_cnt = 10;
+    size_t node_cnt      = 10;
     mdl_master_err_t err = MDL_MASTER_OK;
 
     /* Initialize master. */
@@ -554,8 +549,7 @@ void test_master_read_nodes(void)
     mdl_test_node_init(&node_test_grp, node_cnt, &test_master_ctx);
 
     /* Try a read all command */
-    for (int i = 0; i < node_cnt; i++)
-    {
+    for (int i = 0; i < node_cnt; i++) {
         // randomize_array(node_test_grp.node_list[i].node_data, TEST_PROP_SIZE);
         memset(node_test_grp.node_list[i].node_data, 0xAA, TEST_PROP_SIZE);
     }
@@ -567,8 +561,7 @@ void test_master_read_nodes(void)
     TEST_ASSERT_NOT_NULL(test_master_ctx.node_data);
     TEST_ASSERT_EQUAL(node_cnt, test_master_ctx.node_cnt);
 
-    for (int i = 0; i < node_cnt; i++)
-    {
+    for (int i = 0; i < node_cnt; i++) {
         TEST_ASSERT_EQUAL_HEX8_ARRAY(test_master_ctx.node_data + (i * TEST_PROP_SIZE),
                                      node_test_grp.node_list[i].node_data, TEST_PROP_SIZE);
         TEST_ASSERT_EQUAL(MDL_NODE_STATE_RX_HEADER, node_test_grp.node_list[i].node_ctx.state);
@@ -583,7 +576,7 @@ void test_master_read_nodes(void)
 
 void test_master_write_nodes(void)
 {
-    size_t node_cnt = 5;
+    size_t node_cnt      = 5;
     mdl_master_err_t err = MDL_MASTER_OK;
 
     /* Initialize master. */
@@ -602,8 +595,7 @@ void test_master_write_nodes(void)
     mdl_test_node_init(&node_test_grp, node_cnt, &test_master_ctx);
 
     /* Try a read all command */
-    for (int i = 0; i < node_cnt; i++)
-    {
+    for (int i = 0; i < node_cnt; i++) {
         // randomize_array(node_test_grp.node_list[i].node_data, TEST_PROP_SIZE);
         memset(node_test_grp.node_list[i].node_data, 0x00, TEST_PROP_SIZE);
     }
@@ -615,8 +607,7 @@ void test_master_write_nodes(void)
     TEST_ASSERT_NOT_NULL(test_master_ctx.node_data);
     TEST_ASSERT_EQUAL(node_cnt, test_master_ctx.node_cnt);
 
-    for (int i = 0; i < node_cnt; i++)
-    {
+    for (int i = 0; i < node_cnt; i++) {
         TEST_ASSERT_EQUAL_HEX8_ARRAY(test_master_ctx.node_data + (i * TEST_PROP_SIZE),
                                      node_test_grp.node_list[i].node_data, TEST_PROP_SIZE);
         TEST_ASSERT_EQUAL(MDL_NODE_STATE_RX_HEADER, node_test_grp.node_list[i].node_ctx.state);
@@ -633,17 +624,17 @@ void test_node_init(void)
 {
     mdl_node_ctx_t node_ctx = {0};
 
-    mdl_node_uart_cb_cfg_t uart_cb = (mdl_node_uart_cb_cfg_t){
-        .read = uart_dummy_read,
-        .cnt_readable = uart_dummy_cnt_readable,
-        .write = uart_dummy_write,
-        .cnt_writable = uart_dummy_cnt_writable,
+    mdl_node_uart_cb_cfg_t uart_cb = (mdl_node_uart_cb_cfg_t) {
+        .read          = uart_dummy_read,
+        .cnt_readable  = uart_dummy_cnt_readable,
+        .write         = uart_dummy_write,
+        .cnt_writable  = uart_dummy_cnt_writable,
         .tx_buff_empty = uart_dummy_tx_buff_empty,
-        .is_busy = uart_dummy_is_busy,
+        .is_busy       = uart_dummy_is_busy,
     };
-    void *uart_userdata = (void *)0xabad1dea;         // Dummy pointer
+    void *uart_userdata   = (void *)0xabad1dea;       // Dummy pointer
     mdl_prop_t *prop_list = (mdl_prop_t *)0xfeedface; // Dummy pointer
-    void *prop_userdata = (void *)0xdefec8ed;         // Dummy pointer
+    void *prop_userdata   = (void *)0xdefec8ed;       // Dummy pointer
     size_t prop_list_size = 10;
 
     mdl_node_init(&node_ctx, &uart_cb, uart_userdata, prop_list, prop_list_size, prop_userdata);
@@ -681,16 +672,16 @@ void test_node_init(void)
 void test_node_rx_header_state_read_action_ok(void)
 {
     /* Test Params: */
-    mdl_action_t test_action = MDL_ACTION_READ;
-    mdl_prop_id_t test_prop_id = 0; /* Only one handler so must be zero!*/
-    uint16_t test_node_cnt = 0xFF;  /* This value cause a carry from raw[1] to raw[2] */
+    mdl_action_t test_action   = MDL_ACTION_READ;
+    mdl_prop_id_t test_prop_id = 0;    /* Only one handler so must be zero!*/
+    uint16_t test_node_cnt     = 0xFF; /* This value cause a carry from raw[1] to raw[2] */
 
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
     /* Setup the state. */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state      = MDL_NODE_STATE_RX_HEADER;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
 
     /* Run the madelink node. */
@@ -706,8 +697,8 @@ void test_node_rx_header_state_read_action_ok(void)
     memcpy(uart_ctx.rx_buf, header.raw, 3);
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, uart_ctx.tx_cnt);
@@ -736,8 +727,8 @@ void test_node_rx_header_state_read_action_ok(void)
 void test_node_rx_header_state_sync_ack_ok(void)
 {
     /* Test Params: */
-    mdl_action_t test_action = MDL_ACTION_SYNC;
-    mdl_sync_type_t test_sync = MDL_SYNC_ACK;
+    mdl_action_t test_action      = MDL_ACTION_SYNC;
+    mdl_sync_type_t test_sync     = MDL_SYNC_ACK;
     mdl_node_err_t expected_error = MDL_SYNC_ERR_OTHER;
 
     /* Setup a node. */
@@ -745,7 +736,7 @@ void test_node_rx_header_state_sync_ack_ok(void)
     node_dummy_config(&node_ctx);
 
     /* Setup the state. */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state      = MDL_NODE_STATE_RX_HEADER;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
     node_ctx.last_error = MDL_NODE_ERR_INVALID_STATE;
 
@@ -757,8 +748,8 @@ void test_node_rx_header_state_sync_ack_ok(void)
     memcpy(uart_ctx.rx_buf, header.raw, 1);
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, uart_ctx.tx_cnt);
@@ -776,8 +767,8 @@ void test_node_rx_header_state_sync_ack_ok(void)
 void test_node_rx_header_state_sync_commit_ok(void)
 {
     /* Test Params: */
-    mdl_action_t test_action = MDL_ACTION_SYNC;
-    mdl_sync_type_t test_sync = MDL_SYNC_COMMIT;
+    mdl_action_t test_action      = MDL_ACTION_SYNC;
+    mdl_sync_type_t test_sync     = MDL_SYNC_COMMIT;
     mdl_node_err_t expected_error = MDL_SYNC_ERR_NONE; /* Error is not used in sync commit. */
 
     /* Setup a node. */
@@ -785,7 +776,7 @@ void test_node_rx_header_state_sync_commit_ok(void)
     node_dummy_config(&node_ctx);
 
     /* Setup the state. */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state      = MDL_NODE_STATE_RX_HEADER;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
     node_ctx.last_error = MDL_NODE_ERR_INVALID_STATE; /* Should not be used. */
 
@@ -797,8 +788,8 @@ void test_node_rx_header_state_sync_commit_ok(void)
     memcpy(uart_ctx.rx_buf, header.raw, 1);
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, uart_ctx.tx_cnt);
@@ -816,16 +807,16 @@ void test_node_rx_header_state_sync_commit_ok(void)
 void test_node_rx_header_state_read_action_parity_error(void)
 {
     /* Test Params: */
-    mdl_action_t test_action = MDL_ACTION_READ;
+    mdl_action_t test_action   = MDL_ACTION_READ;
     mdl_prop_id_t test_prop_id = 1; /* Only one handler so must be one!*/
-    uint16_t test_node_cnt = 0;
+    uint16_t test_node_cnt     = 0;
 
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
     /* Setup the state. */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state      = MDL_NODE_STATE_RX_HEADER;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
 
     /* Run the madelink node. */
@@ -841,8 +832,8 @@ void test_node_rx_header_state_read_action_parity_error(void)
     memcpy(uart_ctx.rx_buf, header.raw, 3);
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, uart_ctx.tx_cnt);
@@ -871,16 +862,16 @@ void test_node_rx_header_state_read_action_parity_error(void)
 void test_node_rx_header_state_read_action_timeout_error(void)
 {
     /* Test Params: */
-    mdl_action_t test_action = MDL_ACTION_READ;
-    mdl_prop_id_t test_prop_id = 1; /* Only one handler so must be one!*/
-    uint16_t test_node_cnt = 0xFF;  /* This value cause a carry from raw[1] to raw[2] */
+    mdl_action_t test_action   = MDL_ACTION_READ;
+    mdl_prop_id_t test_prop_id = 1;    /* Only one handler so must be one!*/
+    uint16_t test_node_cnt     = 0xFF; /* This value cause a carry from raw[1] to raw[2] */
 
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
     /* Setup the state. */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state      = MDL_NODE_STATE_RX_HEADER;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
 
     /* Run the madelink node. */
@@ -896,8 +887,8 @@ void test_node_rx_header_state_read_action_timeout_error(void)
     memcpy(uart_ctx.rx_buf, header.raw, 3);
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, uart_ctx.tx_cnt);
@@ -917,16 +908,16 @@ void test_node_rx_header_state_read_action_timeout_error(void)
 void test_node_rx_header_state_write_action_ok(void)
 {
     /* Test Params: */
-    mdl_action_t test_action = MDL_ACTION_WRITE;
-    mdl_prop_id_t test_prop_id = 0; /* Only one handler so must be zero!*/
-    uint16_t test_node_cnt = 0xFC0; /* This value cause a (negative) carry from raw[1] to raw[2] */
+    mdl_action_t test_action   = MDL_ACTION_WRITE;
+    mdl_prop_id_t test_prop_id = 0;     /* Only one handler so must be zero!*/
+    uint16_t test_node_cnt     = 0xFC0; /* This value cause a (negative) carry from raw[1] to raw[2] */
 
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
     /* Setup the state. */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state      = MDL_NODE_STATE_RX_HEADER;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
 
     /* Run the madelink node. */
@@ -942,8 +933,8 @@ void test_node_rx_header_state_write_action_ok(void)
     memcpy(uart_ctx.rx_buf, header.raw, 3);
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, uart_ctx.tx_cnt);
@@ -972,16 +963,16 @@ void test_node_rx_header_state_write_action_ok(void)
 void test_node_rx_header_state_write_action_node_cnt_error(void)
 {
     /* Test Params: */
-    mdl_action_t test_action = MDL_ACTION_WRITE;
+    mdl_action_t test_action   = MDL_ACTION_WRITE;
     mdl_prop_id_t test_prop_id = 1; /* Only one handler so must be one!*/
-    uint16_t test_node_cnt = 0;     /* We can't write data to zero nodes! */
+    uint16_t test_node_cnt     = 0; /* We can't write data to zero nodes! */
 
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
     /* Setup the state. */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state      = MDL_NODE_STATE_RX_HEADER;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
 
     /* Run the madelink node. */
@@ -997,8 +988,8 @@ void test_node_rx_header_state_write_action_node_cnt_error(void)
     memcpy(uart_ctx.rx_buf, header.raw, 3);
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, uart_ctx.tx_cnt);
@@ -1027,24 +1018,24 @@ void test_node_dec_node_cnt_state_ok(void)
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
-    node_ctx.state = MDL_NODE_STATE_DEC_NODE_CNT;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
+    node_ctx.state        = MDL_NODE_STATE_DEC_NODE_CNT;
+    node_ctx.next_state   = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.property_id  = 0; /* Only one handler so must be zero!*/
     node_ctx.staged_write = false;
-    node_ctx.action = MDL_ACTION_READ;
-    node_ctx.node_cnt = 2;
+    node_ctx.action       = MDL_ACTION_READ;
+    node_ctx.node_cnt     = 2;
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, node_ctx.node_cnt);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_DEC_NODE_CNT, node_ctx.state);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_RX_PROP, node_ctx.next_state);
 
     /* Test Read flow where node_cnt = 1 */
-    node_ctx.state = MDL_NODE_STATE_DEC_NODE_CNT;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
+    node_ctx.state        = MDL_NODE_STATE_DEC_NODE_CNT;
+    node_ctx.next_state   = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.property_id  = 0; /* Only one handler so must be zero!*/
     node_ctx.staged_write = false;
-    node_ctx.action = MDL_ACTION_READ;
-    node_ctx.node_cnt = 1;
+    node_ctx.action       = MDL_ACTION_READ;
+    node_ctx.node_cnt     = 1;
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0, node_ctx.node_cnt);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_DEC_NODE_CNT, node_ctx.state);
@@ -1053,48 +1044,48 @@ void test_node_dec_node_cnt_state_ok(void)
     /* Dont Test Read flow where node_cnt = 0, this can never happen ...*/
 
     /* Test Write flow where node_cnt > 1 */
-    node_ctx.state = MDL_NODE_STATE_DEC_NODE_CNT;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
+    node_ctx.state        = MDL_NODE_STATE_DEC_NODE_CNT;
+    node_ctx.next_state   = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.property_id  = 0; /* Only one handler so must be zero!*/
     node_ctx.staged_write = false;
-    node_ctx.action = MDL_ACTION_WRITE;
-    node_ctx.node_cnt = 2;
+    node_ctx.action       = MDL_ACTION_WRITE;
+    node_ctx.node_cnt     = 2;
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(1, node_ctx.node_cnt);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_DEC_NODE_CNT, node_ctx.state);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_RX_PROP, node_ctx.next_state);
 
     /* Test Write flow where node_cnt = 1 */
-    node_ctx.state = MDL_NODE_STATE_DEC_NODE_CNT;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
+    node_ctx.state        = MDL_NODE_STATE_DEC_NODE_CNT;
+    node_ctx.next_state   = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.property_id  = 0; /* Only one handler so must be zero!*/
     node_ctx.staged_write = false;
-    node_ctx.action = MDL_ACTION_WRITE;
-    node_ctx.node_cnt = 1;
+    node_ctx.action       = MDL_ACTION_WRITE;
+    node_ctx.node_cnt     = 1;
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0, node_ctx.node_cnt);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_DEC_NODE_CNT, node_ctx.state);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_RX_PROP, node_ctx.next_state);
 
     /* Test Write flow where node_cnt = 0, don't stage write. */
-    node_ctx.state = MDL_NODE_STATE_DEC_NODE_CNT;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
+    node_ctx.state        = MDL_NODE_STATE_DEC_NODE_CNT;
+    node_ctx.next_state   = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.property_id  = 0; /* Only one handler so must be zero!*/
     node_ctx.staged_write = false;
-    node_ctx.action = MDL_ACTION_WRITE;
-    node_ctx.node_cnt = 0;
+    node_ctx.action       = MDL_ACTION_WRITE;
+    node_ctx.node_cnt     = 0;
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0, node_ctx.node_cnt);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_DEC_NODE_CNT, node_ctx.state);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_COMMIT_PROP, node_ctx.next_state);
 
     /* Test Write flow where node_cnt = 0, stage write. */
-    node_ctx.state = MDL_NODE_STATE_DEC_NODE_CNT;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
+    node_ctx.state        = MDL_NODE_STATE_DEC_NODE_CNT;
+    node_ctx.next_state   = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.property_id  = 0; /* Only one handler so must be zero!*/
     node_ctx.staged_write = true;
-    node_ctx.action = MDL_ACTION_WRITE;
-    node_ctx.node_cnt = 0;
+    node_ctx.action       = MDL_ACTION_WRITE;
+    node_ctx.node_cnt     = 0;
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0, node_ctx.node_cnt);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_DEC_NODE_CNT, node_ctx.state);
@@ -1109,11 +1100,11 @@ void test_node_tx_prop_state_ok(void)
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
-    node_ctx.state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.state       = MDL_NODE_STATE_TX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_UNDEFINED;
     node_ctx.property_id = 0; /* Only one handler so must be zero!*/
-    prop_ctx.success = true;
-    prop_ctx.size = 10; /* Emulate a property of size 10 */
+    prop_ctx.success     = true;
+    prop_ctx.size        = 10; /* Emulate a property of size 10 */
     memset(prop_ctx.data, 0xAA, prop_ctx.size);
 
     uart_ctx.rx_cnt = 0;
@@ -1134,7 +1125,7 @@ void test_node_tx_prop_state_ok(void)
 
     /* Verify the transmitted data. */
     uint8_t decoded_data[10] = {0};
-    size_t decoded_size = sizeof(decoded_data);
+    size_t decoded_size      = sizeof(decoded_data);
     mdl_payload_cobs_decode(decoded_data, &decoded_size, uart_ctx.tx_buf, uart_ctx.tx_cnt);
     TEST_ASSERT_EQUAL(10, decoded_size);
     TEST_ASSERT_EQUAL_HEX8_ARRAY(prop_ctx.data, decoded_data, 10);
@@ -1151,16 +1142,16 @@ void test_node_tx_prop_state_read_error_ok(void)
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
-    node_ctx.state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.state       = MDL_NODE_STATE_TX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_UNDEFINED;
     node_ctx.property_id = 0;                              /* Only one handler so must be zero!*/
     mdl_header_read_error_bit_set(&node_ctx.header, true); /* Set read_error bit. */
-    node_ctx.last_error = MDL_NODE_ERR_CHECKSUM;           /* Set error for test.. */
+    node_ctx.last_error  = MDL_NODE_ERR_CHECKSUM;          /* Set error for test.. */
     node_ctx.error_state = MDL_NODE_STATE_TX_PROP;         /* Set error state for test.*/
 
     uart_ctx.cnt_writable = 1000;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt       = 0;
+    uart_ctx.tx_cnt       = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(5, uart_ctx.tx_cnt);
@@ -1168,7 +1159,7 @@ void test_node_tx_prop_state_read_error_ok(void)
 
     /* Verify the transmitted data. */
     uint8_t decoded_data[2] = {0};
-    size_t decoded_size = sizeof(decoded_data);
+    size_t decoded_size     = sizeof(decoded_data);
     mdl_payload_cobs_decode(decoded_data, &decoded_size, uart_ctx.tx_buf, uart_ctx.tx_cnt);
     TEST_ASSERT_EQUAL(2, decoded_size);
     TEST_ASSERT_EQUAL(MDL_NODE_ERR_CHECKSUM, decoded_data[0]);
@@ -1186,8 +1177,8 @@ void test_node_tx_prop_state_timeout_error(void)
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
-    node_ctx.state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.state       = MDL_NODE_STATE_TX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_UNDEFINED;
     node_ctx.property_id = 0; /* Only one handler so must be zero!*/
 
     /* Run the madelink node. */
@@ -1209,11 +1200,11 @@ void test_node_tx_prop_state_error(void)
     uart_ctx.cnt_writable = 1000;
 
     /* Case 1 : property not supported. */
-    node_ctx.state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.property_id = 5;  /* Set property id > 0 */
-    uart_ctx.tx_buf[0] = 0xFF; /* Fill TX buffer with dummy data to detect if anything is sent. */
-    uart_ctx.tx_cnt = 0;       /* Reset TX counter */
+    node_ctx.state       = MDL_NODE_STATE_TX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_TX_PROP;
+    node_ctx.property_id = 5;    /* Set property id > 0 */
+    uart_ctx.tx_buf[0]   = 0xFF; /* Fill TX buffer with dummy data to detect if anything is sent. */
+    uart_ctx.tx_cnt      = 0;    /* Reset TX counter */
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0x00, uart_ctx.tx_buf[0]); /* Only one byte with value 0x00 should be sent. */
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_TX_PROP, node_ctx.state);
@@ -1222,11 +1213,11 @@ void test_node_tx_prop_state_error(void)
 
     /* Case 2 : No get handler. */
     mdl_prop_handler_cb_t old_handler = node_ctx.prop_list[0].handler.get;
-    node_ctx.state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.property_id = 0;
-    uart_ctx.tx_buf[0] = 0xFF;                /* Fill TX buffer with dummy data to detect if anything is sent. */
-    uart_ctx.tx_cnt = 0;                      /* Reset TX counter */
+    node_ctx.state                    = MDL_NODE_STATE_TX_PROP;
+    node_ctx.next_state               = MDL_NODE_STATE_TX_PROP;
+    node_ctx.property_id              = 0;
+    uart_ctx.tx_buf[0]                = 0xFF; /* Fill TX buffer with dummy data to detect if anything is sent. */
+    uart_ctx.tx_cnt                   = 0;    /* Reset TX counter */
     node_ctx.prop_list[0].handler.get = NULL; /* Remove get handler */
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0x00, uart_ctx.tx_buf[0]); /* Only one byte with value 0x00 should be sent. */
@@ -1236,12 +1227,12 @@ void test_node_tx_prop_state_error(void)
     node_ctx.prop_list[0].handler.get = old_handler;                         /* Restore get handler */
 
     /* Case 3 : Handler returns false. */
-    node_ctx.state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_TX_PROP;
+    node_ctx.state       = MDL_NODE_STATE_TX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_TX_PROP;
     node_ctx.property_id = 0;
-    uart_ctx.tx_buf[0] = 0xFF; /* Fill TX buffer with dummy data to detect if anything is sent. */
-    uart_ctx.tx_cnt = 0;       /* Reset TX counter */
-    prop_ctx.success = false;  /* Set handler to return false. */
+    uart_ctx.tx_buf[0]   = 0xFF;  /* Fill TX buffer with dummy data to detect if anything is sent. */
+    uart_ctx.tx_cnt      = 0;     /* Reset TX counter */
+    prop_ctx.success     = false; /* Set handler to return false. */
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0x00, uart_ctx.tx_buf[0]); /* Only one byte with value 0x00 should be sent. */
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_TX_PROP, node_ctx.state);
@@ -1250,13 +1241,13 @@ void test_node_tx_prop_state_error(void)
     node_ctx.prop_list[0].handler.get = old_handler;              /* Restore get handler */
 
     /* Case 4 : COBS encoding fails. */
-    node_ctx.state = MDL_NODE_STATE_TX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_TX_PROP;
+    node_ctx.state       = MDL_NODE_STATE_TX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_TX_PROP;
     node_ctx.property_id = 0;
-    uart_ctx.tx_buf[0] = 0xFF;                 /* Fill TX buffer with dummy data to detect if anything is sent. */
-    uart_ctx.tx_cnt = 0;                       /* Reset TX counter */
-    prop_ctx.size = MDL_PROPERTY_SIZE_MAX + 1; /* Set property size larger than max payload size. */
-    prop_ctx.success = true;
+    uart_ctx.tx_buf[0]   = 0xFF; /* Fill TX buffer with dummy data to detect if anything is sent. */
+    uart_ctx.tx_cnt      = 0;    /* Reset TX counter */
+    prop_ctx.size        = MDL_PROPERTY_SIZE_MAX + 1; /* Set property size larger than max payload size. */
+    prop_ctx.success     = true;
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0x00, uart_ctx.tx_buf[0]); /* Only one byte with value 0x00 should be sent. */
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_TX_PROP, node_ctx.state);
@@ -1271,16 +1262,16 @@ void test_node_rx_prop_state_no_forwarding_ok(void)
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
-    node_ctx.state = MDL_NODE_STATE_RX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.property_id = 0;           /* Only one handler so must be zero!*/
-    node_ctx.action = MDL_ACTION_WRITE; /* No forwarding */
-    node_ctx.node_cnt = 0;              /* No forwarding */
+    node_ctx.state       = MDL_NODE_STATE_RX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.property_id = 0;                /* Only one handler so must be zero!*/
+    node_ctx.action      = MDL_ACTION_WRITE; /* No forwarding */
+    node_ctx.node_cnt    = 0;                /* No forwarding */
 
     uint8_t test_data[11] = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99};
     /* Write a valid cobs payload in the rx buffer. */
     test_data[sizeof(test_data) - 1] = mdl_checksum_calculate(test_data, sizeof(test_data) - 1);
-    uart_ctx.cnt_readable = 1000;
+    uart_ctx.cnt_readable            = 1000;
     mdl_payload_cobs_encode(uart_ctx.rx_buf, &uart_ctx.cnt_readable, test_data, sizeof(test_data));
     uart_ctx.cnt_writable = 1000;
 
@@ -1297,13 +1288,13 @@ void test_node_rx_prop_state_empty_payload(void)
 {
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
-    node_ctx.state = MDL_NODE_STATE_RX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
-    node_ctx.action = MDL_ACTION_WRITE;
-    node_ctx.node_cnt = 0;
+    node_ctx.state       = MDL_NODE_STATE_RX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.action      = MDL_ACTION_WRITE;
+    node_ctx.node_cnt    = 0;
     node_ctx.property_id = 0;
 
-    uart_ctx.rx_buf[0] = 0x00;
+    uart_ctx.rx_buf[0]    = 0x00;
     uart_ctx.cnt_readable = 1;
 
     mdl_node_tick(&node_ctx, 0);
@@ -1324,16 +1315,16 @@ void test_node_rx_prop_state_forwarding_ok(void)
     uint8_t test_data[11] = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99};
     /* Write a valid cobs payload in the rx buffer. */
     test_data[sizeof(test_data) - 1] = mdl_checksum_calculate(test_data, sizeof(test_data) - 1);
-    uart_ctx.cnt_readable = 1000;
+    uart_ctx.cnt_readable            = 1000;
     mdl_payload_cobs_encode(uart_ctx.rx_buf, &uart_ctx.cnt_readable, test_data, sizeof(test_data));
     uart_ctx.cnt_readable = 1000;
 
     /* Case 1 : Forwarding due to broadcast action. */
     node_ctx.next_state = MDL_NODE_STATE_RX_PROP;
-    node_ctx.action = MDL_ACTION_BROADCAST; /* Forwarding */
-    node_ctx.node_cnt = 0;                  /* No forwarding */
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    node_ctx.action     = MDL_ACTION_BROADCAST; /* Forwarding */
+    node_ctx.node_cnt   = 0;                    /* No forwarding */
+    uart_ctx.rx_cnt     = 0;
+    uart_ctx.tx_cnt     = 0;
 
     uart_ctx.cnt_writable = 7;
     mdl_node_tick(&node_ctx, 0); /* Write 7 bytes in first go. */
@@ -1349,10 +1340,10 @@ void test_node_rx_prop_state_forwarding_ok(void)
 
     /* Case 2 : Forwarding due to Node cnt. */
     node_ctx.next_state = MDL_NODE_STATE_RX_PROP;
-    node_ctx.action = MDL_ACTION_WRITE; /* No Forwarding */
-    node_ctx.node_cnt = 1;              /* Forwarding */
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    node_ctx.action     = MDL_ACTION_WRITE; /* No Forwarding */
+    node_ctx.node_cnt   = 1;                /* Forwarding */
+    uart_ctx.rx_cnt     = 0;
+    uart_ctx.tx_cnt     = 0;
 
     uart_ctx.cnt_writable = 7;
     mdl_node_tick(&node_ctx, 0); /* Write 7 bytes in first go. */
@@ -1374,24 +1365,24 @@ void test_node_rx_prop_state_error(void)
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
-    node_ctx.property_id = 0;               /* Only one handler so must be zero!*/
-    node_ctx.action = MDL_ACTION_BROADCAST; /* Forwarding */
-    node_ctx.node_cnt = 0;                  /* No forwarding */
+    node_ctx.property_id = 0;                    /* Only one handler so must be zero!*/
+    node_ctx.action      = MDL_ACTION_BROADCAST; /* Forwarding */
+    node_ctx.node_cnt    = 0;                    /* No forwarding */
 
     uint8_t test_data[11] = {0x00, 0x11, 0x22, 0x33, 0x44, 0x55, 0x66, 0x77, 0x88, 0x99};
     /* Write a valid cobs payload in the rx buffer. */
     test_data[sizeof(test_data) - 1] = mdl_checksum_calculate(test_data, sizeof(test_data) - 1);
-    uart_ctx.cnt_readable = 1000;
+    uart_ctx.cnt_readable            = 1000;
     mdl_payload_cobs_encode(uart_ctx.rx_buf, &uart_ctx.cnt_readable, test_data, sizeof(test_data));
-    uart_ctx.cnt_readable = 1000;
-    uart_ctx.cnt_writable = 1000;
+    uart_ctx.cnt_readable   = 1000;
+    uart_ctx.cnt_writable   = 1000;
     uint8_t original_byte_7 = uart_ctx.rx_buf[7];
 
     /* Case 1 : COBS decoding fail. */
-    uart_ctx.rx_buf[7] = 0x00; /* Intentionally corrupt the COBS data. */
+    uart_ctx.rx_buf[7]  = 0x00; /* Intentionally corrupt the COBS data. */
     node_ctx.next_state = MDL_NODE_STATE_RX_PROP;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt     = 0;
+    uart_ctx.tx_cnt     = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(8, uart_ctx.tx_cnt); /* Only 8 bytes were sent before the error. */
@@ -1403,8 +1394,8 @@ void test_node_rx_prop_state_error(void)
     /* Case 2 : Checksum fail. */
     uart_ctx.rx_buf[11]++; /* Intentionally corrupt the checksum byte. */
     node_ctx.next_state = MDL_NODE_STATE_RX_PROP;
-    uart_ctx.rx_cnt = 0;
-    uart_ctx.tx_cnt = 0;
+    uart_ctx.rx_cnt     = 0;
+    uart_ctx.tx_cnt     = 0;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(13, uart_ctx.tx_cnt); /* Whole payload was sent before the error. */
@@ -1422,8 +1413,8 @@ void test_node_rx_prop_state_timeout_error(void)
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
-    node_ctx.state = MDL_NODE_STATE_RX_PROP;
-    node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.state       = MDL_NODE_STATE_RX_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_UNDEFINED;
     node_ctx.property_id = 0; /* Only one handler so must be zero!*/
 
     /* Run the madelink node. */
@@ -1442,12 +1433,12 @@ void test_node_commit_prop_state_ok(void)
     /* Setup a node. */
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
-    node_ctx.next_state = MDL_NODE_STATE_COMMIT_PROP;
+    node_ctx.next_state    = MDL_NODE_STATE_COMMIT_PROP;
     node_ctx.property_size = 10;
     randomize_array(prop_ctx.data, node_ctx.property_size);
 
     node_ctx.property_id = 0; /* Only one handler so must be zero!*/
-    prop_ctx.success = true;
+    prop_ctx.success     = true;
 
     /* Run the madelink node. */
     uart_ctx.tx_busy = true; /* TX still busy -> do nothing. */
@@ -1475,9 +1466,9 @@ void test_node_commit_prop_state_fail(void)
     uart_ctx.tx_busy = false; /* Ensure that TX is not busy. */
 
     /* Case 1 : invalid property ID */
-    node_ctx.next_state = MDL_NODE_STATE_COMMIT_PROP;
+    node_ctx.next_state  = MDL_NODE_STATE_COMMIT_PROP;
     node_ctx.property_id = 5; /* Invalid */
-    prop_ctx.success = true;
+    prop_ctx.success     = true;
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_COMMIT_PROP, node_ctx.state);
@@ -1485,11 +1476,11 @@ void test_node_commit_prop_state_fail(void)
     TEST_ASSERT_EQUAL(MDL_NODE_ERR_PROP_NOT_SUPPORTED, node_ctx.last_error); /* Error state */
 
     /* Case 2 : no set handler. */
-    node_ctx.next_state = MDL_NODE_STATE_COMMIT_PROP;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
-    prop_ctx.success = true;
+    node_ctx.next_state                        = MDL_NODE_STATE_COMMIT_PROP;
+    node_ctx.property_id                       = 0; /* Only one handler so must be zero!*/
+    prop_ctx.success                           = true;
     mdl_prop_handler_cb_t original_set_handler = node_ctx.prop_list[0].handler.set;
-    node_ctx.prop_list[0].handler.set = NULL; /* Remove set handler */
+    node_ctx.prop_list[0].handler.set          = NULL; /* Remove set handler */
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_COMMIT_PROP, node_ctx.state);
@@ -1498,9 +1489,9 @@ void test_node_commit_prop_state_fail(void)
     node_ctx.prop_list[0].handler.set = original_set_handler;                 /* Restore set handler */
 
     /* Case 3 : invalid property ID */
-    node_ctx.next_state = MDL_NODE_STATE_COMMIT_PROP;
-    node_ctx.property_id = 0; /* Only one handler so must be zero!*/
-    prop_ctx.success = false; /* Simulate handler failure. */
+    node_ctx.next_state  = MDL_NODE_STATE_COMMIT_PROP;
+    node_ctx.property_id = 0;     /* Only one handler so must be zero!*/
+    prop_ctx.success     = false; /* Simulate handler failure. */
 
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_COMMIT_PROP, node_ctx.state);
@@ -1516,7 +1507,7 @@ void test_node_error_state_ok(void)
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
-    uart_ctx.tx_busy = true;
+    uart_ctx.tx_busy      = true;
     uart_ctx.cnt_writable = 1000;
 
     /* No Data */
@@ -1530,7 +1521,7 @@ void test_node_error_state_ok(void)
     randomize_array(uart_ctx.tx_buf, uart_ctx.tx_cnt);
     mdl_node_tick(&node_ctx, 0);
     TEST_ASSERT_EQUAL(0, uart_ctx.tx_cnt); /* Ensure no data is transmitted */
-    TEST_ASSERT_EQUAL_HEX8_ARRAY(((uint8_t[5]){0, 0, 0, 0, 0}), uart_ctx.tx_buf, 5);
+    TEST_ASSERT_EQUAL_HEX8_ARRAY(((uint8_t[5]) {0, 0, 0, 0, 0}), uart_ctx.tx_buf, 5);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_ERROR, node_ctx.state);
     TEST_ASSERT_EQUAL(MDL_NODE_STATE_UNDEFINED, node_ctx.next_state);
 
@@ -1556,17 +1547,17 @@ void test_mdl_node_is_busy_ok(void)
     node_dummy_config(&node_ctx);
 
     /* Not Busy */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state   = MDL_NODE_STATE_RX_HEADER;
     uart_ctx.tx_busy = false;
     TEST_ASSERT_FALSE(mdl_node_is_busy(&node_ctx));
 
     /* Busy */
-    node_ctx.state = MDL_NODE_STATE_RX_HEADER;
+    node_ctx.state   = MDL_NODE_STATE_RX_HEADER;
     uart_ctx.tx_busy = true;
     TEST_ASSERT_TRUE(mdl_node_is_busy(&node_ctx));
 
     /* Busy */
-    node_ctx.state = MDL_NODE_STATE_RX_PROP;
+    node_ctx.state   = MDL_NODE_STATE_RX_PROP;
     uart_ctx.tx_busy = false;
     TEST_ASSERT_TRUE(mdl_node_is_busy(&node_ctx));
 }
@@ -1579,7 +1570,7 @@ void test_mdl_node_tick_invalid_state(void)
     mdl_node_ctx_t node_ctx = {0};
     node_dummy_config(&node_ctx);
 
-    node_ctx.state = MDL_NODE_STATE_UNDEFINED;
+    node_ctx.state      = MDL_NODE_STATE_UNDEFINED;
     node_ctx.next_state = MDL_NODE_STATE_UNDEFINED;
 
     mdl_node_tick(&node_ctx, 0);
@@ -1648,8 +1639,7 @@ int main(void)
 
 void randomize_array(uint8_t *array, size_t size)
 {
-    for (size_t i = 0; i < size; i++)
-    {
+    for (size_t i = 0; i < size; i++) {
         array[i] = (uint8_t)(rand() % 0xFF);
     }
 }
@@ -1687,8 +1677,7 @@ size_t uart_dummy_write(void *uart_userdata, const uint8_t *data, size_t size)
 {
     uart_dummy_ctx_t *ctx = (uart_dummy_ctx_t *)uart_userdata;
 
-    if (size > ctx->cnt_writable)
-    {
+    if (size > ctx->cnt_writable) {
         size = ctx->cnt_writable;
     }
 
@@ -1737,8 +1726,8 @@ bool uart_dummy_is_busy(void *uart_userdata)
 void uart_dummy_flush_rx_buff(void *uart_userdata)
 {
     uart_dummy_ctx_t *ctx = (uart_dummy_ctx_t *)uart_userdata;
-    ctx->rx_cnt = 0;
-    ctx->cnt_readable = 0;
+    ctx->rx_cnt           = 0;
+    ctx->cnt_readable     = 0;
 }
 
 //----------------------------------------------------------------------------------------------------------------------
@@ -1747,7 +1736,7 @@ bool prop_dummy_set_handler(void *userdata, uint16_t node_idx, uint8_t *buf, siz
 {
     (void)node_idx;
     prop_dummy_ctx_t *ctx = (prop_dummy_ctx_t *)userdata;
-    ctx->size = *size;
+    ctx->size             = *size;
     memcpy(ctx->data, buf, *size);
     return ctx->success;
 }
@@ -1758,7 +1747,7 @@ bool prop_dummy_get_handler(void *userdata, uint16_t node_idx, uint8_t *buf, siz
 {
     (void)node_idx;
     prop_dummy_ctx_t *ctx = (prop_dummy_ctx_t *)userdata;
-    *size = ctx->size;
+    *size                 = ctx->size;
     memcpy(buf, ctx->data, *size);
     return ctx->success;
 }
@@ -1770,16 +1759,16 @@ void node_dummy_config(mdl_node_ctx_t *node_ctx)
     memset(&uart_ctx, 0, sizeof(uart_dummy_ctx_t));
     memset(&prop_ctx, 0, sizeof(prop_dummy_ctx_t));
     memset(node_ctx, 0, sizeof(mdl_node_ctx_t));
-    node_ctx->prop_list = prop_list;
-    node_ctx->prop_list_size = sizeof(prop_list) / sizeof(prop_list[0]);
-    node_ctx->prop_userdata = &prop_ctx;
-    node_ctx->uart.read = uart_dummy_read;
-    node_ctx->uart.cnt_readable = uart_dummy_cnt_readable;
-    node_ctx->uart.write = uart_dummy_write;
-    node_ctx->uart.cnt_writable = uart_dummy_cnt_writable;
+    node_ctx->prop_list          = prop_list;
+    node_ctx->prop_list_size     = sizeof(prop_list) / sizeof(prop_list[0]);
+    node_ctx->prop_userdata      = &prop_ctx;
+    node_ctx->uart.read          = uart_dummy_read;
+    node_ctx->uart.cnt_readable  = uart_dummy_cnt_readable;
+    node_ctx->uart.write         = uart_dummy_write;
+    node_ctx->uart.cnt_writable  = uart_dummy_cnt_writable;
     node_ctx->uart.tx_buff_empty = uart_dummy_tx_buff_empty;
-    node_ctx->uart.is_busy = uart_dummy_is_busy;
-    node_ctx->uart_userdata = &uart_ctx;
+    node_ctx->uart.is_busy       = uart_dummy_is_busy;
+    node_ctx->uart_userdata      = &uart_ctx;
 }
 
 //----------------------------------------------------------------------------------------------------------------------

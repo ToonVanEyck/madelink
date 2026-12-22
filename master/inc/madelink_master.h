@@ -10,8 +10,7 @@ typedef bool (*mdl_master_node_exists_and_must_be_written_cb_t)(void *userdata, 
 typedef void (*mdl_master_node_error_set_cb_t)(void *userdata, uint16_t node_idx, mdl_node_err_t error,
                                                mdl_node_state_t state);
 
-typedef enum
-{
+typedef enum {
     MDL_MASTER_OK = 0,
     MDL_MASTER_ERR_TIMEOUT,
     MDL_MASTER_ERR_UART,
@@ -30,8 +29,7 @@ typedef enum
     MDL_MASTER_ERR_QUEUE_FULL,
 } mdl_master_err_t;
 
-typedef struct
-{
+typedef struct {
     uart_read_cb_t read;
     uart_write_cb_t write;
     uart_read_timeout_set_cb_t read_timeout_set;
@@ -39,15 +37,13 @@ typedef struct
     uart_wait_tx_done_cb_t wait_tx_done;
 } mdl_master_uart_cb_cfg_t;
 
-typedef struct
-{
+typedef struct {
     mdl_master_node_cnt_update_cb_t node_cnt_update;
     mdl_master_node_exists_and_must_be_written_cb_t node_exists_and_must_be_written;
     mdl_master_node_error_set_cb_t node_error_set;
 } mdl_master_cb_cfg_t;
 
-typedef enum
-{
+typedef enum {
     MDL_MASTER_QUEUE_STATE_UNDEFINED = 0,
     MDL_MASTER_QUEUE_STATE_READ,
     MDL_MASTER_QUEUE_STATE_WRITE,
@@ -55,8 +51,7 @@ typedef enum
     MDL_MASTER_QUEUE_STATE_SYNC_COMMIT,
 } mdl_master_queue_state_t;
 
-typedef struct
-{
+typedef struct {
     mdl_master_queue_state_t state;
     mdl_prop_id_t prop_id;
     mdl_prop_id_t original_prop_id;
@@ -65,8 +60,7 @@ typedef struct
     uint8_t attempt_cnt;
 } mdl_master_queued_action_t;
 
-typedef struct
-{
+typedef struct {
     mdl_prop_t *prop_list;         /**< List of property handlers and attributes. */
     size_t prop_list_size;         /**< Size of prop_list. */
     void *prop_userdata;           /**< User data for the property callback functions. */
@@ -116,7 +110,7 @@ mdl_master_err_t mdl_master_prop_read(mdl_master_ctx_t *ctx, mdl_prop_id_t prope
  *
  * @param[inout] ctx Pointer to the #mdl_master_ctx_t structure containing the context information.
  * @param[in] property_id The ID of the property to write.
- * @param[in] node_cnt The number of nodes to write the property to. (Must be 0 for broadcast.)
+ * @param[in] node_cnt The number of nodes to write the property to. Ignored for broadcast.
  * @param[in] staged_write If true, the property will be staged and not applied immediately.
  * @param[in] broadcast If true, the property read from node 1 will be written to all nodes.
  *
@@ -145,7 +139,7 @@ mdl_master_err_t mdl_master_sync_ack(mdl_master_ctx_t *ctx, mdl_sync_error_code_
  * @param[inout] ctx Pointer to the #mdl_master_ctx_t structure containing the context information.
  * @param[in] property_id The ID of the property to read. Use MDL_MASTER_READ_NODE_ERRORS to read node errors.
  *
- * @return MDL_MASTER_OK on success, MDL_MASTER_ERR_FAIL if there was already a queued action.
+ * @return MDL_MASTER_OK on success, MDL_MASTER_ERR_QUEUE_FULL if there was already a queued action.
  */
 mdl_master_err_t mdl_master_queue_prop_read(mdl_master_ctx_t *ctx, mdl_prop_id_t property_id);
 
@@ -156,13 +150,27 @@ mdl_master_err_t mdl_master_queue_prop_read(mdl_master_ctx_t *ctx, mdl_prop_id_t
  *
  * @param[inout] ctx Pointer to the #mdl_master_ctx_t structure containing the context information.
  * @param[in] property_id The ID of the property to write.
- * @param[in] node_cnt The number of nodes to write the property to. (Must be 0 for broadcast.)
+ * @param[in] node_cnt The number of nodes to write the property to. Ignored for broadcast.
  * @param[in] broadcast If true, the property read from node 1 will be written to all nodes.
  *
- * @return MDL_MASTER_OK on success, MDL_MASTER_ERR_FAIL if there was already a queued action.
+ * @return MDL_MASTER_OK on success, MDL_MASTER_ERR_QUEUE_FULL if there was already a queued action.
  */
 mdl_master_err_t mdl_master_queue_prop_write(mdl_master_ctx_t *ctx, mdl_prop_id_t property_id, uint16_t node_cnt,
                                              bool broadcast);
+
+//----------------------------------------------------------------------------------------------------------------------
+
+/**
+ * @brief Discard a queued action, including one that failed and was awaiting a retry.
+ *
+ * This does not undo communication or writes already performed on the nodes.
+ * Do not call concurrently with the communication handler.
+ * It is safe to call when the queue is empty.
+ *
+ * @param[inout] ctx Pointer to the master context.
+ * @return MDL_MASTER_OK on success, MDL_MASTER_ERR_INVALID_ARG if ctx is NULL.
+ */
+mdl_master_err_t mdl_master_queue_cancel(mdl_master_ctx_t *ctx);
 
 //----------------------------------------------------------------------------------------------------------------------
 

@@ -22,56 +22,46 @@ static const char *error_strs[] = {MDL_NODE_ERROR_GENERATOR(GENERATE_3RD_FIELD)}
 
 bool mdl_payload_cobs_encode(uint8_t *dst, size_t *dst_len, const uint8_t *src, size_t src_len)
 {
-    if (!dst || !dst_len || !src)
-    {
+    if (!dst || !dst_len || !src) {
         return false;
     }
 
-    size_t read_index = 0;
+    size_t read_index  = 0;
     size_t write_index = 1; // First code byte will be written at 0
-    size_t code_index = 0;
-    uint8_t code = 1;
+    size_t code_index  = 0;
+    uint8_t code       = 1;
 
-    while (read_index < src_len)
-    {
-        if (src[read_index] == 0)
-        {
+    while (read_index < src_len) {
+        if (src[read_index] == 0) {
             dst[code_index] = code;
-            code_index = write_index++;
-            code = 1;
+            code_index      = write_index++;
+            code            = 1;
             read_index++;
-            if (write_index > *dst_len)
-            {
+            if (write_index > *dst_len) {
                 return false;
             }
-        }
-        else
-        {
+        } else {
             dst[write_index++] = src[read_index++];
             code++;
-            if (code == 0xFF)
-            {
+            if (code == 0xFF) {
                 dst[code_index] = code;
-                code_index = write_index++;
-                code = 1;
-                if (write_index > *dst_len)
-                {
+                code_index      = write_index++;
+                code            = 1;
+                if (write_index > *dst_len) {
                     return false;
                 }
             }
         }
-        if (write_index > *dst_len)
-        {
+        if (write_index > *dst_len) {
             return false;
         }
     }
     dst[code_index] = code;
-    if (write_index >= *dst_len)
-    {
+    if (write_index >= *dst_len) {
         return false;
     }
     dst[write_index++] = 0; // Append the 0 byte at the end
-    *dst_len = write_index;
+    *dst_len           = write_index;
     return true;
 }
 
@@ -79,41 +69,33 @@ bool mdl_payload_cobs_encode(uint8_t *dst, size_t *dst_len, const uint8_t *src, 
 
 bool mdl_payload_cobs_decode(uint8_t *dst, size_t *dst_len, const uint8_t *src, size_t src_len)
 {
-    if (!dst || !dst_len || !src)
-    {
+    if (!dst || !dst_len || !src) {
         return false;
     }
 
-    size_t read_index = 0;
+    size_t read_index  = 0;
     size_t write_index = 0;
 
     // Assume the last byte (0) is always present and not part of the payload
-    if (src_len == 0 || src[src_len - 1] != 0)
-    {
+    if (src_len == 0 || src[src_len - 1] != 0) {
         return false;
     }
     // Exclude the trailing zero from decoding
     size_t end = src_len - 1;
 
-    while (read_index < end)
-    {
+    while (read_index < end) {
         uint8_t code = src[read_index++];
-        if (code == 0 || read_index + code - 1 > end + 1)
-        {
+        if (code == 0 || read_index + code - 1 > end + 1) {
             return false;
         }
-        for (uint8_t i = 1; i < code; i++)
-        {
-            if (write_index >= *dst_len || read_index >= end)
-            {
+        for (uint8_t i = 1; i < code; i++) {
+            if (write_index >= *dst_len || read_index >= end) {
                 return false;
             }
             dst[write_index++] = src[read_index++];
         }
-        if (code != 0xFF && read_index < end)
-        {
-            if (write_index >= *dst_len)
-            {
+        if (code != 0xFF && read_index < end) {
+            if (write_index >= *dst_len) {
                 return false;
             }
             dst[write_index++] = 0;
@@ -127,14 +109,12 @@ bool mdl_payload_cobs_decode(uint8_t *dst, size_t *dst_len, const uint8_t *src, 
 
 uint8_t mdl_checksum_calculate(const uint8_t *data, size_t size)
 {
-    if (data == NULL || size == 0)
-    {
+    if (data == NULL || size == 0) {
         return MDL_CHECKSUM_OK;
     }
 
     uint8_t checksum = 0;
-    for (size_t i = 0; i < size; i++)
-    {
+    for (size_t i = 0; i < size; i++) {
         checksum += data[i];
     }
     return (uint8_t)(-checksum);
@@ -227,11 +207,9 @@ void mdl_header_node_cnt_set(mdl_msg_header_t *header, uint16_t node_cnt)
 bool mdl_header_parity_check(mdl_msg_header_t header)
 {
     uint8_t count = 0;
-    for (size_t i = 0; i < sizeof(header.raw); i++)
-    {
+    for (size_t i = 0; i < sizeof(header.raw); i++) {
         uint8_t b = header.raw[i];
-        while (b)
-        {
+        while (b) {
             count += b & 1;
             b >>= 1;
         }

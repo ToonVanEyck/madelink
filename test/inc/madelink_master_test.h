@@ -7,8 +7,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-typedef struct
-{
+typedef struct {
     int original_rx_fd; // Original read end of the pipe;
     uart_driver_t uart;
     mdl_master_ctx_t master_ctx;

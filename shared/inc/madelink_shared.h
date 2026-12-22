@@ -11,7 +11,7 @@
 
 /** Additional overhead available for COBS encoding and checksum and zero terminator. */
 #define MDL_COBS_OVERHEAD_SIZE ((MDL_PROPERTY_SIZE_MAX / 0xff) + 3)
-#define MDL_PAYLOAD_SIZE_MAX (MDL_PROPERTY_SIZE_MAX + MDL_COBS_OVERHEAD_SIZE) /**< Maximum size of a payload. */
+#define MDL_PAYLOAD_SIZE_MAX   (MDL_PROPERTY_SIZE_MAX + MDL_COBS_OVERHEAD_SIZE) /**< Maximum size of a payload. */
 
 #ifndef MDL_NODE_TIMEOUT_MS
 #define MDL_NODE_TIMEOUT_MS (25) /**< Time after which a timeout event occurs. */
@@ -22,12 +22,12 @@
 #endif
 
 #define MDL_ACTION_HEADER_SIZE (3) /**< Size of the action header. */
-#define MDL_SYNC_HEADER_SIZE (1)   /**< Size of the sync header. */
+#define MDL_SYNC_HEADER_SIZE   (1) /**< Size of the sync header. */
 
 #define MDL_CHECKSUM_OK (0x00) /**< Checksum value indicating no error. */
 
-#define GENERATE_1ST_FIELD(a, ...) a,
-#define GENERATE_2ND_FIELD(a, b, ...) b,
+#define GENERATE_1ST_FIELD(a, ...)       a,
+#define GENERATE_2ND_FIELD(a, b, ...)    b,
 #define GENERATE_3RD_FIELD(a, b, c, ...) c,
 
 /**
@@ -153,18 +153,16 @@ typedef bool (*mdl_prop_handler_alt_cb_t)(void *userdata, uint16_t node_idx, voi
  */
 typedef bool (*mdl_prop_compare_cb_t)(const void *userdata_a, const void *userdata_b);
 
-typedef enum
-{
-    MDL_ACTION_READ = 0,      /**< Read property data from all nodes. */
-    MDL_ACTION_WRITE = 1,     /**< Write (different) property data to all nodes. */
+typedef enum {
+    MDL_ACTION_READ      = 0, /**< Read property data from all nodes. */
+    MDL_ACTION_WRITE     = 1, /**< Write (different) property data to all nodes. */
     MDL_ACTION_BROADCAST = 2, /**< Broadcast / Write (the same) property data to all nodes. */
-    MDL_ACTION_SYNC = 3,      /**< Synchronization action used for error checking and committing staged data. */
+    MDL_ACTION_SYNC      = 3, /**< Synchronization action used for error checking and committing staged data. */
 } mdl_action_t;
 
-typedef enum
-{
-    MDL_SYNC_ACK = 0,        /**< Single byte command to acknowledge errorless reception of data. */
-    MDL_SYNC_COMMIT = 1,     /**< Single byte command to commit previously staged data. */
+typedef enum {
+    MDL_SYNC_ACK        = 0, /**< Single byte command to acknowledge errorless reception of data. */
+    MDL_SYNC_COMMIT     = 1, /**< Single byte command to commit previously staged data. */
     MDL_SYNC_RESERVED_1 = 2, /**< Reserved for future use. */
     MDL_SYNC_RESERVED_2 = 3, /**< Reserved for future use. */
 } mdl_sync_type_t;
@@ -201,18 +199,9 @@ typedef enum
     GENERATOR(MDL_NODE_ERR_PROP_NOT_SUPPORTED,  MDL_SYNC_ERR_NOT_SUPPORTED, "Property Not Supported")
 // clang-format on
 
-typedef enum
-{
-    MDL_SYNC_ERROR_GENERATOR(GENERATE_1ST_FIELD)
-} mdl_sync_error_code_t;
-typedef enum
-{
-    MDL_NODE_STATE_GENERATOR(GENERATE_1ST_FIELD)
-} mdl_node_state_t;
-typedef enum
-{
-    MDL_NODE_ERROR_GENERATOR(GENERATE_1ST_FIELD)
-} mdl_node_err_t;
+typedef enum { MDL_SYNC_ERROR_GENERATOR(GENERATE_1ST_FIELD) } mdl_sync_error_code_t;
+typedef enum { MDL_NODE_STATE_GENERATOR(GENERATE_1ST_FIELD) } mdl_node_state_t;
+typedef enum { MDL_NODE_ERROR_GENERATOR(GENERATE_1ST_FIELD) } mdl_node_err_t;
 
 /**
  * @brief Madelink property id type.
@@ -222,8 +211,7 @@ typedef int16_t mdl_prop_id_t;
 /**
  * @brief Madelink property handler.
  */
-typedef struct
-{
+typedef struct {
     mdl_prop_handler_cb_t get; /**< Read the property from the node or buffer into a buffer. */
     mdl_prop_handler_cb_t set; /**< Write the property to the node or buffer from a buffer. */
 #ifdef MDL_HANDLER_ALTERNATE_ENABLE
@@ -236,16 +224,14 @@ typedef struct
 /**
  * @brief Madelink property attributes.
  */
-typedef struct
-{
+typedef struct {
     char *name; /**< Name of the property. */
 } mdl_prop_attr_t;
 
 /**
  * @brief Madelink property structure.
  */
-typedef struct
-{
+typedef struct {
     mdl_prop_handler_t handler; /**< Property handler functions. */
     mdl_prop_attr_t attribute;  /**< Property attributes. */
 } mdl_prop_t;
@@ -279,8 +265,7 @@ typedef struct
  * The node count is split into 7 MSB bits and 6 LSB bits. This is done because we must always transmit the node count
  * LSB before the MSB.
  */
-typedef struct
-{
+typedef struct {
     uint8_t raw[MDL_ACTION_HEADER_SIZE]; /* Raw access to the header bytes. */
 } mdl_msg_header_t;
 

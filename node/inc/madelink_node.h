@@ -2,8 +2,7 @@
 
 #include "madelink_shared.h"
 
-typedef struct
-{
+typedef struct {
     uart_read_cb_t read;
     uart_cnt_readable_cb_t cnt_readable;
     uart_write_cb_t write;
@@ -15,8 +14,7 @@ typedef struct
 /**
  * @brief Madelink context object.
  */
-typedef struct
-{
+typedef struct {
     mdl_prop_t *prop_list;       /**< List of property handlers and attributes. */
     size_t prop_list_size;       /**< Size of prop_list. */
     void *prop_userdata;         /**< User data for the property callback functions. */
@@ -56,8 +54,8 @@ typedef struct
  * @param[in] prop_list_size Size of the property list.
  * @param[in] prop_userdata Pointer to user data for the property callback functions.
  */
-void mdl_node_init(mdl_node_ctx_t *ctx, const mdl_node_uart_cb_cfg_t *uart_cb, void *uart_userdata, mdl_prop_t *prop_list,
-                   size_t prop_list_size, void *prop_userdata);
+void mdl_node_init(mdl_node_ctx_t *ctx, const mdl_node_uart_cb_cfg_t *uart_cb, void *uart_userdata,
+                   mdl_prop_t *prop_list, size_t prop_list_size, void *prop_userdata);
 
 /**
  * @brief Executes the madelink based on the provided context.

@@ -4,8 +4,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-typedef struct
-{
+typedef struct {
     int rx_fd; /* Receive file descriptor */
     int tx_fd; /* Transmit file descriptor */
     uint32_t read_timeout_ms;
