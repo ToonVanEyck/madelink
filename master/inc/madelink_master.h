@@ -49,6 +49,7 @@ typedef enum {
     MDL_MASTER_QUEUE_STATE_WRITE,
     MDL_MASTER_QUEUE_STATE_SYNC_ACK,
     MDL_MASTER_QUEUE_STATE_SYNC_COMMIT,
+    MDL_MASTER_QUEUE_STATE_READ_NODE_ERRORS,
 } mdl_master_queue_state_t;
 
 typedef struct {
@@ -177,12 +178,11 @@ mdl_master_err_t mdl_master_queue_cancel(mdl_master_ctx_t *ctx);
 /**
  * @brief Handles the queued madelink requests.
  *
- * This function executes the madelink master FSM based on the provided context. As long as the function
- * returns an error code and a next_tick_ms greater than 0, it should be called again to continue processing.
+ * This function executes the madelink master FSM based on the provided context. If it returns an error and an action
+ * remains queued, call it again after next_tick_ms milliseconds (immediately if next_tick_ms is 0).
  *
  * @param[inout] ctx Pointer to the #mdl_master_ctx_t structure containing the context information.
- * @param[out] next_tick_ms If this function does not return MDL_MASTER_ERR_TIMEOUT and this value is not 0, call this
- * function again after the specified milliseconds.
+ * @param[out] next_tick_ms Delay before retrying a queued action, in milliseconds.
  *
  * @return MDL_MASTER_OK on success, or an error code on failure.
  */

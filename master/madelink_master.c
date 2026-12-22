@@ -466,6 +466,15 @@ mdl_master_err_t mdl_master_communication_handler(mdl_master_ctx_t *ctx, uint32_
             *next_tick_ms = (err == MDL_MASTER_OK) ? 0 : MDL_NODE_RECOVERY_DELAY_MS;
             break;
 
+        case MDL_MASTER_QUEUE_STATE_READ_NODE_ERRORS:
+            err           = mdl_master_prop_read(ctx, MDL_MASTER_READ_NODE_ERRORS);
+            *next_tick_ms = (err == MDL_MASTER_OK) ? 0 : MDL_NODE_RECOVERY_DELAY_MS;
+            if (err == MDL_MASTER_OK) {
+                ctx->queued.state = MDL_MASTER_QUEUE_STATE_WRITE;
+                err               = MDL_MASTER_ERR_FAIL;
+            }
+            break;
+
         case MDL_MASTER_QUEUE_STATE_WRITE:
             err = mdl_master_prop_write(ctx, ctx->queued.prop_id, ctx->queued.node_cnt, false, ctx->queued.broadcast);
             *next_tick_ms = (err == MDL_MASTER_OK) ? 0 : MDL_NODE_RECOVERY_DELAY_MS;
@@ -479,17 +488,8 @@ mdl_master_err_t mdl_master_communication_handler(mdl_master_ctx_t *ctx, uint32_
             err           = mdl_master_sync_ack(ctx, &node_errors_present);
             *next_tick_ms = (err == MDL_MASTER_OK) ? 0 : MDL_NODE_RECOVERY_DELAY_MS;
             if (err == MDL_MASTER_OK && node_errors_present != MDL_SYNC_ERR_NONE) {
-                ctx->queued.state            = MDL_MASTER_QUEUE_STATE_READ;
-                ctx->queued.original_prop_id = ctx->queued.prop_id; /* Store for later. */
-                ctx->queued.prop_id          = MDL_MASTER_READ_NODE_ERRORS;
+                ctx->queued.state = MDL_MASTER_QUEUE_STATE_READ_NODE_ERRORS;
                 err = mdl_master_communication_handler(ctx, next_tick_ms); /* Immediately proceed to READ NODE ERRORS */
-                *next_tick_ms = (err == MDL_MASTER_OK) ? 0 : MDL_NODE_RECOVERY_DELAY_MS;
-                if (err == MDL_MASTER_OK) {
-                    /* Restore original property ID for next attempt. */
-                    ctx->queued.prop_id = ctx->queued.original_prop_id;
-                    ctx->queued.state   = MDL_MASTER_QUEUE_STATE_WRITE;
-                    err                 = MDL_MASTER_ERR_FAIL; /* Indicate that an error was present. */
-                }
             }
             break;
 
